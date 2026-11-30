@@ -1,0 +1,177 @@
+{
+  "name": "Lead Management Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Customer Registration",
+        "formDescription": "Please enter your contact details.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full Name",
+              "fieldName": "name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email Address",
+              "fieldType": "email",
+              "fieldName": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone Number",
+              "fieldName": "phone",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "81024d6b-b824-4370-a9fa-4adf2a4745eb",
+      "name": "On form submission",
+      "webhookId": "b75bc442-af8c-4913-b935-9827ff298c54"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1uPV-dEIsqzN2j8UIRaRDnALChUsvXWjCXTajO02domM",
+          "mode": "list",
+          "cachedResultName": "Customer Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uPV-dEIsqzN2j8UIRaRDnALChUsvXWjCXTajO02domM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uPV-dEIsqzN2j8UIRaRDnALChUsvXWjCXTajO02domM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.name }}",
+            "Email": "={{ $json.email }}",
+            "Phone": "={{ $json.phone }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "af9eb23a-dd51-4f7a-9aa0-61d3c7be0b5a",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6Y6KBDuHCMZmG89l",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "hirunakaushika9@gmail.com",
+        "subject": "New Customer Registration",
+        "emailType": "text",
+        "message": "=Hello,\n\nA new customer has submitted the registration form.\n\nCustomer Details:\n\nName: {{ $json.Name }}\nEmail: {{ $json.Email }}\nPhone: {{ $json.Phone }}\n\nPlease contact the customer.\n\nBest Regards,\nLead Management System",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        -16
+      ],
+      "id": "cc3a5153-a700-4c8e-a49d-4d0f5c097967",
+      "name": "Send a message",
+      "webhookId": "fd037b6f-f160-4e5f-b7f1-5133a86f9b00",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "dKl4RqIzJhXx1Gm6",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7815524d-bdf5-4888-8a84-2e0cdc2beef5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "986801e187f3e3bb99c1ea89b4e2323d095911a1cf50aaa2307d2660f2af4e41"
+  },
+  "nodeGroups": [],
+  "id": "KT6ACHOL1eA0nv46",
+  "tags": []
+}
