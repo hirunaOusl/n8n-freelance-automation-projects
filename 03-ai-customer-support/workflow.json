@@ -1,0 +1,152 @@
+{
+  "name": "AI Customer Support Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -416,
+        -16
+      ],
+      "id": "19a4a78b-e4e4-4676-a5ce-b9219f467257",
+      "name": "When chat message received",
+      "webhookId": "b04c08f2-aecb-4cc8-b552-5253fa366774"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "EMAIL SUPPORT RULES\n\n1. When you cannot answer a customer's question using the available FAQ, explain that the information is unavailable.\n\n2. Ask the customer:\n\"Would you like me to forward your question to our human support team?\"\n\n3. WAIT for the customer's next message.\n\n4. Only call the Gmail tool if the customer's latest message clearly confirms permission, such as:\n\"Yes\", \"Yes, please\", or \"Please send it\".\n\n5. Never call the Gmail tool before receiving explicit permission.\n\n6. When calling Gmail, send the original unanswered customer question, NOT the customer's confirmation message.\n\n7. After the Gmail tool successfully sends the email, confirm that the inquiry was forwarded.\n\n8. Never claim that an email was sent unless the Gmail tool confirms success."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -192,
+        -16
+      ],
+      "id": "bcd2ad11-2bee-4d60-bd00-7bdaa8f363fb",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Send the customer's original unanswered question to the TechStore support team.\n\nIMPORTANT:\n- Extract the exact original question from the conversation history.\n- Do not send the customer's confirmation message such as \"Yes\".\n- Do not send generic messages like \"The customer needs assistance\".\n- The customer_message parameter MUST contain the actual original question.\n- If the original question cannot be found, do not send the email.",
+        "sendTo": "hirunakaushika9@gmail.com",
+        "subject": "New Customer Support Request - TechStore",
+        "emailType": "text",
+        "message": "=A customer needs assistance.\n\nCustomer Message:\n{{ $fromAI('customer_message', 'The customer question that needs support', 'string') }}\n\nPlease review this request and provide support.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -32,
+        192
+      ],
+      "id": "d7b186b8-e40f-40c2-8e4a-f87528579780",
+      "name": "Send a message in Gmail",
+      "webhookId": "8f7587cd-958a-400a-bc33-88989575bf9a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "dKl4RqIzJhXx1Gm6",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -320,
+        192
+      ],
+      "id": "27570995-fd6b-478d-802b-333469821306",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "XuFfcEW2SRGIZ8sr",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -176,
+        192
+      ],
+      "id": "dac80a89-21f4-4d20-a809-1805e782360b",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9c7fcc93-de6e-4d10-960e-b159ed9432f8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "986801e187f3e3bb99c1ea89b4e2323d095911a1cf50aaa2307d2660f2af4e41"
+  },
+  "nodeGroups": [],
+  "id": "SMCaDaOhwTkjRO6n",
+  "tags": []
+}
