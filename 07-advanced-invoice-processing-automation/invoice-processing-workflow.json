@@ -1,0 +1,535 @@
+{
+  "name": "Advanced Invoice Processing Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Supplier Invoice Upload",
+        "formDescription": "Upload your supplier invoice PDF for automated processing.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Supplier Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Invoice PDF",
+              "fieldType": "file",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        -592,
+        -176
+      ],
+      "id": "eaec1d33-d0b2-435c-89f9-a93a8bb96e6a",
+      "name": "On form submission",
+      "webhookId": "b6bba70a-1e83-4e79-b25d-ba4c543fc53c"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Invoice_PDF",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        -432,
+        -176
+      ],
+      "id": "4ea22734-a59d-4a10-9379-f0ffb3924b2a",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Extract the invoice information from the following text.\n\nInvoice Text:\n{{ $json.text }}\n\nReturn the information in JSON format with these fields:\n\n{\n  \"supplier_name\": \"\",\n  \"invoice_number\": \"\",\n  \"invoice_date\": \"\",\n  \"due_date\": \"\",\n  \"customer_name\": \"\",\n  \"subtotal\": 0,\n  \"vat\": 0,\n  \"grand_total\": 0,\n  \"currency\": \"LKR\",\n  \"items\": [\n    {\n      \"description\": \"\",\n      \"quantity\": 0,\n      \"unit_price\": 0,\n      \"amount\": 0\n    }\n  ]\n}\n\nDo not invent missing information.\nReturn only valid JSON.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -272,
+        -176
+      ],
+      "id": "e4a4e9b0-0e4d-4f05-94cd-259e1fdfa9e8",
+      "name": "AI Invoice Data Extractor"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -272,
+        0
+      ],
+      "id": "fa4a080b-56c4-46d9-808a-f283daae23cf",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "KTUCc2fn6Dv2i3af",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "0cb92447-62c0-4da6-9830-5988b5736c91",
+              "leftValue": "={{ $json.invoice_number }}",
+              "rightValue": "=",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "09568760-088b-47f4-ae48-d4fb2cc9c762",
+              "leftValue": "={{ $json.grand_total }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        208,
+        -176
+      ],
+      "id": "755e0bc5-70d9-47a6-9c95-a33c643bfe44",
+      "name": "Validate Invoice"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1UrTARuIB_FBK86QYmgV-B6-hRjaXF7ZCdLJflHyvxtk",
+          "mode": "list",
+          "cachedResultName": "Invoice Processing Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UrTARuIB_FBK86QYmgV-B6-hRjaXF7ZCdLJflHyvxtk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UrTARuIB_FBK86QYmgV-B6-hRjaXF7ZCdLJflHyvxtk/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Invoice Number",
+              "lookupValue": "={{ $('Parse Invoice JSON').first().json.invoice_number }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -560,
+        160
+      ],
+      "id": "373a6cf8-106c-411c-9304-84e3b6cad9f2",
+      "name": "Check Duplicate Invoice",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6Y6KBDuHCMZmG89l",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "28bf0e89-1485-4efd-bca9-2ae3a699e8ba",
+              "leftValue": "={{ $json[\"Invoice Number\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -336,
+        160
+      ],
+      "id": "58ba9ad3-f404-4e4e-92a0-60daafe33701",
+      "name": "Is Duplicate Invoice?"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "let output = $json.output;\n\noutput = output\n  .replace(/```json/gi, '')\n  .replace(/```/g, '')\n  .trim();\n\nconst invoice = JSON.parse(output);\n\nreturn {\n  json: invoice\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        32,
+        -176
+      ],
+      "id": "8573f73e-0edb-42f7-b133-097deb5b0ff7",
+      "name": "Parse Invoice JSON"
+    },
+    {
+      "parameters": {
+        "sendTo": "hirunakaushika9@gmail.com",
+        "subject": "=Duplicate Invoice Detected - {{ $json[\"Invoice Number\"] }}",
+        "emailType": "text",
+        "message": "=Hello,  A duplicate invoice has been detected.  Invoice Number: {{ $json[\"Invoice Number\"] }} Supplier Name: {{ $json[\"Supplier Name\"] }} Grand Total: {{ $json[\"Grand Total\"] }}  This invoice has already been processed. No new record was created.  Please review the invoice.  Thank you. Automated Invoice Processing System",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -112,
+        64
+      ],
+      "id": "243e5950-5968-4ba9-a396-8c2f86c9f423",
+      "name": "Send a message",
+      "webhookId": "2073fab4-36f6-448d-a5ae-e9000638a5e1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "dKl4RqIzJhXx1Gm6",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1UrTARuIB_FBK86QYmgV-B6-hRjaXF7ZCdLJflHyvxtk",
+          "mode": "list",
+          "cachedResultName": "Invoice Processing Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UrTARuIB_FBK86QYmgV-B6-hRjaXF7ZCdLJflHyvxtk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UrTARuIB_FBK86QYmgV-B6-hRjaXF7ZCdLJflHyvxtk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Invoice Number": "={{ $('Parse Invoice JSON').first().json.invoice_number }}",
+            "Supplier Name": "={{ $('Parse Invoice JSON').first().json.supplier_name }}",
+            "Invoice Date": "={{ $('Parse Invoice JSON').first().json.invoice_date }}",
+            "Due Date": "={{ $('Parse Invoice JSON').first().json.due_date }}",
+            "Customer Name": "={{ $('Parse Invoice JSON').first().json.customer_name }}",
+            "Subtotal": "={{ $('Parse Invoice JSON').first().json.subtotal }}",
+            "VAT": "={{ $('Parse Invoice JSON').first().json.vat }}",
+            "Grand Total": "={{ $('Parse Invoice JSON').first().json.grand_total }}",
+            "Status": "Pending Approval"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Invoice Number",
+              "displayName": "Invoice Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Supplier Name",
+              "displayName": "Supplier Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Invoice Date",
+              "displayName": "Invoice Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Due Date",
+              "displayName": "Due Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Subtotal",
+              "displayName": "Subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "VAT",
+              "displayName": "VAT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Grand Total",
+              "displayName": "Grand Total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -112,
+        256
+      ],
+      "id": "78ac2ae9-0a11-4446-b6b6-3a05fd8e0792",
+      "name": "Save New Invoice",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6Y6KBDuHCMZmG89l",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "hirunakaushika9@gmail.com",
+        "subject": "=Invoice Approval Required - {{ $('Parse Invoice JSON').first().json.invoice_number }}",
+        "emailType": "text",
+        "message": "=Hello,  A new supplier invoice requires your approval.  Supplier: {{ $('Parse Invoice JSON').first().json.supplier_name }}  Invoice Number: {{ $('Parse Invoice JSON').first().json.invoice_number }}  Invoice Date: {{ $('Parse Invoice JSON').first().json.invoice_date }}  Grand Total: LKR {{ $('Parse Invoice JSON').first().json.grand_total }}  Status: Pending Approval  Please review this invoice and approve or reject it.  Thank you. Automated Invoice Processing System",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        112,
+        256
+      ],
+      "id": "d9baf57a-6684-4042-baa2-7b197f2a12ff",
+      "name": "Send Approval Notification",
+      "webhookId": "b2be2477-68f5-45a5-81ff-25a382b1b6a3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "dKl4RqIzJhXx1Gm6",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "AI Invoice Data Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Invoice Data Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Invoice Data Extractor": {
+      "main": [
+        [
+          {
+            "node": "Parse Invoice JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Invoice": {
+      "main": [
+        [
+          {
+            "node": "Check Duplicate Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Duplicate Invoice": {
+      "main": [
+        [
+          {
+            "node": "Is Duplicate Invoice?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Invoice JSON": {
+      "main": [
+        [
+          {
+            "node": "Validate Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Duplicate Invoice?": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save New Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save New Invoice": {
+      "main": [
+        [
+          {
+            "node": "Send Approval Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "nmTkyx19yon40ji6",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "d78b6dba-0816-498a-a558-54b7548c5e10",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "986801e187f3e3bb99c1ea89b4e2323d095911a1cf50aaa2307d2660f2af4e41"
+  },
+  "nodeGroups": [],
+  "id": "DEYXeZBHWlSbUK6A",
+  "tags": []
+}

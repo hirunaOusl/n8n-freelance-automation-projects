@@ -1,0 +1,69 @@
+{
+  "name": "Invoice Processing Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        64
+      ],
+      "id": "89120b28-e2cd-47b0-b8de-8cee73c04da8",
+      "name": "Workflow Error Handler"
+    },
+    {
+      "parameters": {
+        "sendTo": "hirunakaushika9@gmail.com",
+        "subject": "Invoice Automation - Workflow Error",
+        "emailType": "text",
+        "message": "=Hello,  The Invoice Processing Automation workflow has failed.  Workflow: {{ $json.workflow.name }}  Error: {{ $json.execution.error.message }}  Please check the workflow execution and resolve the issue.  Thank you. Automation Monitoring System",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        96,
+        64
+      ],
+      "id": "f1c3bf72-a65d-4d24-83ad-83c53022edce",
+      "name": "Send a message1",
+      "webhookId": "82e02986-18d8-4541-8c18-811abc9d9b9a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "dKl4RqIzJhXx1Gm6",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Workflow Error Handler": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "a08bec94-6091-4f64-8bae-dc42566239b7",
+  "meta": {
+    "instanceId": "986801e187f3e3bb99c1ea89b4e2323d095911a1cf50aaa2307d2660f2af4e41"
+  },
+  "nodeGroups": [],
+  "id": "nmTkyx19yon40ji6",
+  "tags": []
+}
