@@ -41,3 +41,7 @@ Users can upload CSV files through an online form. The workflow extracts and agg
 
 ## Project Purpose
 This project demonstrates how AI and workflow automation can simplify data analysis and data quality checking for businesses.
+
+## Workflow Screenshot
+
+![AI Data Processing Automation](screenshots/workflow-overview.png)
