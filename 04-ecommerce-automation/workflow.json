@@ -1,0 +1,234 @@
+{
+  "name": "E-commerce Order Processing",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "TechStore - Place Your Order",
+        "formDescription": "Please fill in your details to place an order.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Customer Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Customer Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Product Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Quantity",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Delivery Address",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        -224,
+        0
+      ],
+      "id": "6b8693d5-3bbd-4499-9951-969418cfeb66",
+      "name": "On form submission",
+      "webhookId": "974dabb9-0be6-4fde-8a11-fadc2a539acf"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Jv-8FvCrfgi8E20K9F4dDfsVZpTNar55Xe0x0GLbtKE",
+          "mode": "list",
+          "cachedResultName": "TechStore Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Jv-8FvCrfgi8E20K9F4dDfsVZpTNar55Xe0x0GLbtKE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Jv-8FvCrfgi8E20K9F4dDfsVZpTNar55Xe0x0GLbtKE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Email": "={{ $json[\"Customer Email\"] }}",
+            "Customer Name": "={{ $json[\"Customer Name\"] }}",
+            "Product Name": "={{ $json[\"Product Name\"] }}",
+            "Quantity": "={{ $json[\"Quantity\"] }}",
+            "Delivery Address": "={{ $json[\"Delivery Address\"] }}",
+            "Order Status": "Pending",
+            "Order Date": "={{ $json[\"submittedAt\"] }}",
+            "Order ID": "={{ 'ORD-' + $now.toMillis() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Order ID",
+              "displayName": "Order ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product Name",
+              "displayName": "Product Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Quantity",
+              "displayName": "Quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Delivery Address",
+              "displayName": "Delivery Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order Status",
+              "displayName": "Order Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order Date",
+              "displayName": "Order Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2ffa9bed-a0fd-48e6-a74d-2bcb1ceb16c0",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6Y6KBDuHCMZmG89l",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json[\"Customer Email\"] }}",
+        "subject": "TechStore - Order Confirmation",
+        "emailType": "text",
+        "message": "=Hello {{ $json[\"Customer Name\"] }},  Thank you for placing your order with TechStore!  Your order has been successfully received.  Order Details:  Order ID: {{ $json[\"Order ID\"] }} Product: {{ $json[\"Product Name\"] }} Quantity: {{ $json[\"Quantity\"] }} Delivery Address: {{ $json[\"Delivery Address\"] }} Order Status: {{ $json[\"Order Status\"] }}  We will process your order shortly.  Thank you for choosing TechStore!",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "57c3cd87-763d-4baf-9fe5-5801fccdc14d",
+      "name": "Send a message",
+      "webhookId": "de084f00-0992-46c6-80f5-0a14fefdcc95",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "dKl4RqIzJhXx1Gm6",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0c527e58-bcc2-410a-b744-454175a7c196",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "986801e187f3e3bb99c1ea89b4e2323d095911a1cf50aaa2307d2660f2af4e41"
+  },
+  "nodeGroups": [],
+  "id": "oe0gU7nkFlJ5df9S",
+  "tags": []
+}
