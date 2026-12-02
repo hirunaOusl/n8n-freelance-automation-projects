@@ -42,3 +42,7 @@ TechStore – Online Shopping Store
 ## Project Status
 
 Completed and tested.
+
+## Workflow Screenshot
+
+![AI Customer Support Workflow](screenshots/workflow-overview.png)
