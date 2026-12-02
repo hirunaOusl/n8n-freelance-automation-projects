@@ -1,0 +1,284 @@
+{
+  "name": "AI Social Media Content Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AI Social Media Content Generator",
+        "formDescription": "Submit your content requirements and let AI generate social media content for you.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Business Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Social Media Platform",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Facebook"
+                  },
+                  {
+                    "option": "Instagram"
+                  },
+                  {
+                    "option": "LinkedIn"
+                  },
+                  {
+                    "option": "TikTok"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Business Type",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Post Topic",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Tone of Voice",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Professional"
+                  },
+                  {
+                    "option": "Friendly"
+                  },
+                  {
+                    "option": "Funny"
+                  },
+                  {
+                    "option": "Promotional"
+                  },
+                  {
+                    "option": "Inspirational"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Call to Action"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        -176,
+        -112
+      ],
+      "id": "43210a37-b0f7-436c-b2e3-64dac28725eb",
+      "name": "On form submission",
+      "webhookId": "440e606f-b810-4b81-9fd5-ecb6e53b1d19"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a helpfCreate a social media post using the following business information.\n\nBusiness Name: {{ $json[\"Business Name\"] }}\nPlatform: {{ $json[\"Social Media Platform\"] }}\nBusiness Type: {{ $json[\"Business Type\"] }}\nPost Topic: {{ $json[\"Post Topic\"] }}\nTone: {{ $json[\"Tone of Voice\"] }}\nCall to Action: {{ $json[\"Call to Action\"] }}\n\nGenerate:\n1. An engaging social media caption.\n2. Relevant hashtags.\n3. A suitable set of emojis.\n\nMake the content suitable for the selected platform.\nUse the requested tone.ul assistant",
+        "options": {
+          "systemMessage": "You are a professional social media content creator for businesses.\n\nYour task is to generate engaging, creative, and high-quality social media content based on the user's requirements.\n\nFollow these rules:\n\n1. Create an attractive and engaging caption for the selected social media platform.\n2. Use the requested Tone of Voice.\n3. Generate relevant and trending-style hashtags related to the post topic and business.\n4. Use suitable emojis naturally.\n5. Include the provided Call to Action when available.\n6. Keep the content clear, natural, and audience-friendly.\n7. Adapt the writing style to the selected platform.\n8. Do not invent product specifications, prices, discounts, or business information.\n9. Avoid unnecessary explanations.\n\nOutput Format:\n\nCAPTION:\n[Generated social media caption]\n\nHASHTAGS:\n[Relevant hashtags]\n\nMake sure the final output is ready to publish on social media."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        48,
+        -112
+      ],
+      "id": "3d8dcf28-cd89-425f-be4d-3e448066f70c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        64
+      ],
+      "id": "05aa1ebc-3333-469c-8d9e-eb07f7de2ec1",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "KTUCc2fn6Dv2i3af",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1RIwP9XhN7d5z2H2jQn7lX5Um2e0ump47IBg6YcN82Tg",
+          "mode": "list",
+          "cachedResultName": "AI Social Media Content",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RIwP9XhN7d5z2H2jQn7lX5Um2e0ump47IBg6YcN82Tg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RIwP9XhN7d5z2H2jQn7lX5Um2e0ump47IBg6YcN82Tg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Caption": "={{ $json.output.split('HASHTAGS:')[0].replace('CAPTION:', '').trim() }}",
+            "Hashtags": "={{ $json.output.split('HASHTAGS:')[1].trim() }}",
+            "Business Name": "={{ $('On form submission').first().json[\"Business Name\"] }}",
+            "Platform": "={{ $('On form submission').first().json[\"Social Media Platform\"] }}",
+            "Business Type": "={{ $('On form submission').first().json[\"Business Type\"] }}",
+            "Post Topic": "={{ $('On form submission').first().json[\"Post Topic\"] }}",
+            "Tone": "={{ $('On form submission').first().json[\"Tone of Voice\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Business Name",
+              "displayName": "Business Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Platform",
+              "displayName": "Platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Business Type",
+              "displayName": "Business Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Post Topic",
+              "displayName": "Post Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tone",
+              "displayName": "Tone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Caption",
+              "displayName": "Caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hashtags",
+              "displayName": "Hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        336,
+        -112
+      ],
+      "id": "55385da8-b9f9-4927-8e66-0ef1c6a7be93",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6Y6KBDuHCMZmG89l",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8f6bf7f2-6b28-42cd-8029-36d1ca963519",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "986801e187f3e3bb99c1ea89b4e2323d095911a1cf50aaa2307d2660f2af4e41"
+  },
+  "nodeGroups": [],
+  "id": "kyWLHumo5FAvXIDi",
+  "tags": []
+}
