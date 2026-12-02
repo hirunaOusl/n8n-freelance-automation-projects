@@ -1,0 +1,298 @@
+{
+  "name": "AI Data Processing Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AI Data Processing Form",
+        "formDescription": "Upload your CSV file and let AI process and organize your data automatically.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "CSV File",
+              "fieldType": "file",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        -368,
+        -16
+      ],
+      "id": "572f6338-e820-42bc-b3fa-ce040eb38eed",
+      "name": "On form submission",
+      "webhookId": "b2cf1801-49c6-4d2c-9753-eaa18dfc0213"
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "CSV_File",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        -208,
+        -16
+      ],
+      "id": "c84ea8bf-94a0-4d34-b4fc-f0676278b9ff",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the following complete CSV dataset:\n\n{{ JSON.stringify($json.data) }}\n\nPerform these tasks:\n\n1. Identify missing values.\n2. Identify duplicate records.\n3. Check for invalid or inconsistent data.\n4. Provide a summary of the dataset.\n5. Suggest improvements to data quality.\n6. Provide at least 3 practical recommendations to improve data quality.\n\nUse this exact output structure:\n\n#### 1. Identification of Missing Values\n#### 2. Identification of Duplicate Records\n#### 3. Invalid or Inconsistent Data\n#### 4. Recommendations\nReturn a clear and organized Data Analysis Report.",
+        "options": {
+          "systemMessage": "You are an expert data processing assistant.\n\nAnalyze CSV data carefully.\nDo not invent or modify any data.\nClearly report missing values, duplicates, and invalid records.\nProvide accurate and concise results."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        96,
+        -16
+      ],
+      "id": "a74b3521-606b-4f08-8bf2-1268ae69fb90",
+      "name": "AI Data Processor"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        192
+      ],
+      "id": "a2389df2-17c5-42d2-9c6e-8b69239aa4d7",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "KTUCc2fn6Dv2i3af",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -16
+      ],
+      "id": "ec8406ed-0140-49fd-9800-c98c226ae27b",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "16vRzKyC38h6CcFpmZ9jhPBj4SB1u85O3KcuZcXNb2vU",
+          "mode": "list",
+          "cachedResultName": "AI Data Processing Reports",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16vRzKyC38h6CcFpmZ9jhPBj4SB1u85O3KcuZcXNb2vU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16vRzKyC38h6CcFpmZ9jhPBj4SB1u85O3KcuZcXNb2vU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Report ID": "={{ 'RPT-' + $now.toMillis() }}",
+            "Total Records": "={{ $('Aggregate').first().json.data.length }}",
+            "Dataset Summary": "={{ 'Dataset contains ' + $('Aggregate').first().json.data.length + ' records and ' + Object.keys($('Aggregate').first().json.data[0]).length + ' columns.' }}",
+            "Missing Values": "={{ $json.output.match(/#### 1\\.[\\s\\S]*?(?=#### 2\\.|$)/)?.[0] || 'Not available' }}",
+            "Duplicate Records": "={{ $json.output.match(/#### 2\\.[\\s\\S]*?(?=#### 3\\.|$)/)?.[0] || 'Not available' }}",
+            "Invalid Data": "={{ $json.output.match(/#### 3\\.[\\s\\S]*?(?=#### 4\\.|$)/)?.[0] || 'Not available' }}",
+            "Recommendations": "={{ $json.output.match(/Recommendations[\\s\\S]*$/i)?.[0] || 'See full analysis report' }}",
+            "Full Analysis Report": "={{ $json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Report ID",
+              "displayName": "Report ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total Records",
+              "displayName": "Total Records",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Dataset Summary",
+              "displayName": "Dataset Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Missing Values",
+              "displayName": "Missing Values",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Duplicate Records",
+              "displayName": "Duplicate Records",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Invalid Data",
+              "displayName": "Invalid Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Recommendations",
+              "displayName": "Recommendations",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Full Analysis Report",
+              "displayName": "Full Analysis Report",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        -16
+      ],
+      "id": "54ec55c8-b615-4a4d-9c09-ad4e4e653eb0",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6Y6KBDuHCMZmG89l",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Data Processor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "AI Data Processor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Data Processor": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "67e65855-62b2-4edb-be5a-08482c6776f7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "986801e187f3e3bb99c1ea89b4e2323d095911a1cf50aaa2307d2660f2af4e41"
+  },
+  "nodeGroups": [],
+  "id": "utwp4und8IT36e6R",
+  "tags": []
+}
